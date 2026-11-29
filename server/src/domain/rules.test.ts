@@ -204,7 +204,8 @@ test('zone tendue et encadrement d’après les listes officielles des communes'
   assert.equal(rentControlFor('64102', before), 'full') // Bayonne
   assert.equal(rentControlFor('38185', before), 'partial') // Grenoble : certains quartiers seulement
   assert.equal(rentControlFor('34301', before), null)
-  assert.equal(rentControlFor('75111', new Date('2026-12-01')), null, 'après la fin de l’expérimentation : à confirmer')
+  assert.equal(rentControlFor('75111', new Date('2026-12-01')), 'full', 'prolongé par la loi n° 2026-1072')
+  assert.equal(rentControlFor('75111', new Date('2028-12-01')), null, 'après le 24 novembre 2028 : à confirmer')
 })
 
 test('garage loué seul : règles du contrat (Code civil), pas celles de la loi de 1989', () => {
