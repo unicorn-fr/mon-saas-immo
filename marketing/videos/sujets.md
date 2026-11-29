@@ -43,18 +43,20 @@ service-public.fr ou Légifrance le jour de la production ; la source et la date
 
 ## Préparés, en attente de validation
 
-Rien en attente : la semaine 48 (style kit2) a été validée par Enzo le 22 novembre 2026 et programmée (YouTube,
-Facebook, Instagram).
+Semaine 49 (préparée le 29 novembre 2026, `semaine-49/`, style kit2), en attente de la validation écrite :
+- lun. 30, 18 h 30 : encadrement des loyers prolongé jusqu'en 2028 (loi n° 2026-1072)
+- mar. 1er, 18 h 30 : détecteur de fumée, qui l'achète (F19950)
+- mer. 2, 18 h 30 : visites pendant le préavis (F1857)
+- jeu. 3, 18 h 30 : travaux, baisse de loyer après 21 jours (F1857)
+- ven. 4, 18 h 30 : animaux, le propriétaire ne peut pas les interdire (F2693)
+- sam. 5, 10 h : YouTube, encadrement 2026-2028, 5 changements (loi n° 2026-1072, ANIL)
+- sam. 5, 11 h 30 : complément de loyer, 1 an pour le contester (loi n° 2026-1072)
+- dim. 6, 10 h 30 : déclaration d'occupation aux impôts (impots.gouv.fr, CGI art. 1418 et 1770 terdecies)
 
 ## Idées à creuser (à vérifier avant d'écrire)
 
-- Encadrement des loyers après le 24 novembre 2026 : prolongation jusqu'en novembre 2028 adoptée le 19 novembre,
-  pas encore publiée au Journal officiel le 21 novembre (service-public F1314 dit encore « jusqu'au 24 novembre
-  2026 ») ; à faire seulement une fois la loi publiée (et mettre à jour `RENT_CONTROL_END`).
-
-- Encadrement des loyers : villes concernées, fin ou prolongation de l'expérimentation (24 novembre 2026).
-- Déclaration d'occupation des logements (« Gérer mes biens immobiliers ») : source impots.gouv.fr à lire.
-- Travaux pendant le bail : ce que le propriétaire peut imposer.
+- Loi n° 2026-1072, art. 2 : le loyer à déclarer dans « Biens immobiliers » dès le 1er janvier 2027 (à vérifier
+  sur impots.gouv.fr quand le service sera ouvert).
 - Diagnostics : durée de validité de chacun (pas trouvée sur F33463 le 15 novembre ; chercher la bonne fiche).
 - Augmenter le loyer au renouvellement d'un bail sous-évalué.
 
@@ -75,3 +77,7 @@ Facebook, Instagram).
 - 2026-11-22 : première version de la semaine 48 refusée par Enzo (« chaque vidéo se ressemble »). Refaite avec
   kit2 : vraies personnes (Pexels) en format mème, objets 3D, trois habillages qui alternent. Mêmes voix (aucun
   crédit en plus). À suivre : quel premier plan (personne ou objet 3D) retient le mieux.
+- 2026-11-29 : semaine 48 (kit2) publiée. Abonnés relevés par le circuit n8n : Instagram 85 (comme la semaine
+  passée), X 2 ; Facebook toujours en erreur. Pas de vues par vidéo ni de visites par `utm_source` (Pilotage
+  seulement). Aucune progression : on garde les heures et on teste des sujets du quotidien (détecteur, visites,
+  travaux, animaux) à côté de l'actualité (encadrement prolongé, publié au JO le 22 novembre).
