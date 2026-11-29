@@ -1,8 +1,8 @@
 /**
- * Communes où l’encadrement des loyers s’applique (loi ELAN, art. 140) : Paris, Lille (avec Hellemmes et Lomme), Plaine Commune, Est Ensemble, Lyon, Villeurbanne, Montpellier, Bordeaux, Pays basque (24 communes, depuis le 25 novembre 2024), Grenoble-Alpes Métropole (21 communes, depuis le 20 janvier 2025, dont 8 en partie). Fin de l’expérimentation prévue le 24 novembre 2026 sauf prolongation.
+ * Communes où l’encadrement des loyers s’applique (loi ELAN, art. 140) : Paris, Lille (avec Hellemmes et Lomme), Plaine Commune, Est Ensemble, Lyon, Villeurbanne, Montpellier, Bordeaux, Pays basque (24 communes, depuis le 25 novembre 2024), Grenoble-Alpes Métropole (21 communes, depuis le 20 janvier 2025, dont 8 en partie). Expérimentation prolongée jusqu’au 24 novembre 2028 par la loi n° 2026-1072 du 21 novembre 2026 (art. 1er : « huit » ans devient « dix », JO du 22 novembre 2026), sans nouvelle commune.
  * « partial » : l'encadrement ne s'applique qu'à certains quartiers (le propriétaire confirme).
  */
-export const RENT_CONTROL_END = '2026-11-24'
+export const RENT_CONTROL_END = '2028-11-24'
 export const RENT_CONTROL_COMMUNES: Record<string, 'full' | 'partial'> = {
   '33063': 'full',
   '34172': 'full',

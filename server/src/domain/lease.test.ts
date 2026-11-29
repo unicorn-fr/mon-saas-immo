@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { addMonths, durationMonths, formatDateFr, formatEuros, leaseEndDate, leaseInputSchema, maxDepositCents, parseIsoDate, toIsoDate } from './lease.js'
 import { computeReminders } from '../services/reminders.js'
 import { landlordFor, resumptionAllowed, sharesTotal, structureEffects, structureFromProfile, structureName, defaultTaxRegime } from './structure.js'
-import { leaseDurationMonths } from './rules.js'
+import { leaseDurationMonths, rentControlFor } from './rules.js'
 
 const base = {
   type: 'UNFURNISHED' as const,
@@ -174,4 +174,12 @@ test('bail commercial : 9 à 12 ans, dépôt d’un trimestre au plus, congé 6 
   assert.equal(isHousing('COMMERCIAL'), false)
   assert.equal(letterAllowed('REMINDER', 'COMMERCIAL'), true)
   for (const t of ['FORMAL_NOTICE', 'NOTICE_TO_LEAVE', 'REVISION', 'DEPOSIT_RETURN', 'BOILER'] as const) assert.equal(letterAllowed(t, 'COMMERCIAL'), false, t)
+})
+
+test('encadrement des loyers prolongé jusqu’au 24 novembre 2028 (loi n° 2026-1072)', () => {
+  // Paris (75056) : encadré avant et après le 24 novembre 2026, plus après le 24 novembre 2028.
+  assert.equal(rentControlFor('75056', new Date('2026-11-20T12:00:00Z')), 'full')
+  assert.equal(rentControlFor('75056', new Date('2026-11-29T12:00:00Z')), 'full')
+  assert.equal(rentControlFor('75056', new Date('2028-11-24T12:00:00Z')), 'full')
+  assert.equal(rentControlFor('75056', new Date('2028-11-25T12:00:00Z')), null)
 })

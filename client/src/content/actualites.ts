@@ -18,11 +18,11 @@ export interface NewsItem {
 
 export const NEWS: NewsItem[] = [
   {
-    date: '2026-11-24',
+    date: '2026-11-22',
     kind: 'LOI',
-    title: 'Fin prévue de l’encadrement des loyers',
-    text: 'L’expérimentation s’arrête après le 24 novembre 2026, sauf prolongation par une loi. Bailio suit le texte et vous préviendra.',
-    source: GUIDES.encadrement,
+    title: 'Encadrement des loyers prolongé jusqu’en 2028',
+    text: 'Loi n° 2026-1072 : l’encadrement continue jusqu’au 24 novembre 2028, dans les mêmes villes. Le locataire a désormais un an pour contester un complément de loyer. Bailio continue de vérifier vos loyers.',
+    source: { label: 'Légifrance : loi n° 2026-1072 du 21 novembre 2026', url: 'https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000055119241' },
     for: 'ALL',
   },
   {
