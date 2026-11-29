@@ -77,7 +77,7 @@ window.render = async (t) => {
   }
   // Objet 3D.
   const model = s.kind === 'obj' ? s.model : s.kind === 'end' ? 'badge' : null
-  const pos = LAND ? { x: -4.3, y: 0, s: s.kind === 'end' ? 0.62 : s.model === 'logo' ? 0.62 : 1.45 } : { x: 0, y: s.kind === 'end' ? 2.6 : 1.75, s: s.kind === 'end' ? 0.46 : s.model === 'logo' ? 0.55 : 0.8 }
+  const pos = LAND ? { x: -4.3, y: 0, s: s.kind === 'end' ? 0.62 : s.model === 'logo' ? 0.62 : s.model === 'badge' ? 0.7 : 1.45 } : { x: 0, y: s.kind === 'end' ? 2.6 : 1.75, s: s.kind === 'end' ? 0.46 : s.model === 'logo' ? 0.55 : s.model === 'badge' ? 0.5 : 0.8 }
   O.show(model, s.arg, s.at, t, { ...pos, ...(s.pos ?? {}) })
   $('gl').style.display = model ? 'block' : 'none'
 

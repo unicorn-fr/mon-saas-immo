@@ -192,7 +192,40 @@ function badge() {
   g.userData.settle = true
   return g
 }
-const MAKERS = { badge, coin, stack, key, house, doc, calendar, phone, envelope, ban, gavel, logo }
+
+/** Détecteur de fumée : disque blanc au plafond, grille, voyant soleil allumé. */
+function detector() {
+  const g = new THREE.Group()
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.75, 0.55, 64), std(COL.white, { roughness: 0.35 })); body.rotation.x = Math.PI / 2; g.add(body)
+  const dome = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.2, 0.2, 64), std(0xeef0f4, { roughness: 0.3 })); dome.rotation.x = Math.PI / 2; dome.position.z = 0.36; g.add(dome)
+  for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; const slot = new THREE.Mesh(new RoundedBoxGeometry(0.42, 0.08, 0.06, 2, 0.02), std(0xc9cfdc)); slot.position.set(Math.cos(a) * 1.38, Math.sin(a) * 1.38, 0.29); slot.rotation.z = a; g.add(slot) }
+  const led = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 16), new THREE.MeshBasicMaterial({ color: 0xf2b45c, toneMapped: false })); led.position.set(0.55, 0.45, 0.48); g.add(led)
+  const btn = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.12, 40), std(COL.night)); btn.rotation.x = Math.PI / 2; btn.position.z = 0.5; g.add(btn)
+  const ceil = new THREE.Mesh(new RoundedBoxGeometry(4.6, 0.25, 4.6, 3, 0.08), std(COL.linen)); ceil.position.set(0, 0, -0.42); ceil.rotation.x = Math.PI / 2; g.add(ceil)
+  g.rotation.x = -0.25
+  return g
+}
+/** Patte d'animal : coussinet et quatre doigts, bleu nuit. */
+function paw() {
+  const g = new THREE.Group(), m = std(COL.night, { roughness: 0.4 })
+  const pad = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), m); pad.scale.set(1.25, 1.0, 0.45); pad.position.y = -0.6; g.add(pad)
+  for (const [x, y, r] of [[-1.35, 0.55, 0.42], [-0.5, 1.15, 0.46], [0.5, 1.15, 0.46], [1.35, 0.55, 0.42]]) { const t = new THREE.Mesh(new THREE.SphereGeometry(r, 40, 28), m); t.scale.set(1, 1.2, 0.5); t.position.set(x, y, 0); g.add(t) }
+  const heart = new THREE.Mesh(new THREE.SphereGeometry(0.18, 24, 16), new THREE.MeshBasicMaterial({ color: 0xf2b45c, toneMapped: false })); heart.position.set(0, -0.6, 0.47); g.add(heart)
+  return g
+}
+/** Horloge : cadran lin, aiguilles nuit, arc soleil sur deux heures. */
+function clock() {
+  const g = new THREE.Group()
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(1.8, 0.22, 24, 80), std(COL.night, { roughness: 0.35 })); g.add(rim)
+  const face = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.8, 0.2, 80), std(COL.linen)); face.rotation.x = Math.PI / 2; face.position.z = -0.05; g.add(face)
+  const arc = new THREE.Mesh(new THREE.RingGeometry(1.05, 1.62, 64, 1, Math.PI / 2 - Math.PI / 3, Math.PI / 3), new THREE.MeshBasicMaterial({ color: 0xf2b45c, toneMapped: false, side: THREE.DoubleSide })); arc.position.z = 0.07; arc.rotation.z = -Math.PI / 3; g.add(arc)
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; const tk = new THREE.Mesh(new THREE.BoxGeometry(0.08, i % 3 ? 0.18 : 0.32, 0.05), std(COL.night)); tk.position.set(Math.sin(a) * 1.55, Math.cos(a) * 1.55, 0.08); tk.rotation.z = -a; g.add(tk) }
+  const hand = (len, w, a) => { const h = new THREE.Mesh(new RoundedBoxGeometry(w, len, 0.06, 2, 0.02), std(COL.night)); h.geometry.translate(0, len / 2 - 0.1, 0); h.position.z = 0.14; h.rotation.z = -a; return h }
+  g.add(hand(1.0, 0.14, Math.PI / 3), hand(1.4, 0.09, 0))
+  const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.1, 24), std(COL.sun, { metalness: 0.6 })); pin.rotation.x = Math.PI / 2; pin.position.z = 0.2; g.add(pin)
+  return g
+}
+const MAKERS = { detector, paw, clock, badge, coin, stack, key, house, doc, calendar, phone, envelope, ban, gavel, logo }
 
 /* ---------- Scène ---------- */
 let renderer, scene, cam, holder, sweep, current = null
