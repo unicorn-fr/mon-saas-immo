@@ -40,18 +40,23 @@ service-public.fr ou Légifrance le jour de la production ; la source et la date
 | 2026-11-28 10 h | YouTube : votre bail fin 2026, 5 points à vérifier | kit2 paysage | A19067, F2889, F31269, F31272 |
 | 2026-11-28 11 h 30 | Loyer impayé : les 4 étapes dans l'ordre | kit2 (soleil) | F31272, F2889 |
 | 2026-11-29 10 h 30 | Dépôt de garantie : le maximum, trimestre d'avance, pas d'augmentation | kit2 (nuit) | F31269 |
+| 2026-12-02 18 h 30 | Encadrement des loyers prolongé jusqu'en 2028 | kit2 (journal) | loi n° 2026-1072 |
+| 2026-12-03 18 h 30 | Détecteur de fumée : qui l'achète, qui l'entretient | kit2 (soleil) | F19950 |
+| 2026-12-04 18 h 30 | Visites pendant le préavis | kit2 (nuit) | F1857 |
+| 2026-12-05 10 h | YouTube : encadrement 2026-2028, 5 changements | kit2 paysage | loi n° 2026-1072, ANIL |
+| 2026-12-05 11 h 30 | Travaux : baisse de loyer après 21 jours | kit2 (journal) | F1857 |
+| 2026-12-06 10 h 30 | Animaux : le propriétaire ne peut pas les interdire | kit2 (soleil) | F2693 |
+| 2026-12-07 18 h 30 | Complément de loyer : 1 an pour le contester | kit2 (journal) | loi n° 2026-1072 |
+| 2026-12-08 18 h 30 | Déclaration d'occupation aux impôts | kit2 (soleil) | impots.gouv.fr, CGI art. 1418 et 1770 terdecies |
 
 ## Préparés, en attente de validation
 
-Semaine 49 (préparée le 29 novembre 2026, `semaine-49/`, style kit2), en attente de la validation écrite :
-- lun. 30, 18 h 30 : encadrement des loyers prolongé jusqu'en 2028 (loi n° 2026-1072)
-- mar. 1er, 18 h 30 : détecteur de fumée, qui l'achète (F19950)
-- mer. 2, 18 h 30 : visites pendant le préavis (F1857)
-- jeu. 3, 18 h 30 : travaux, baisse de loyer après 21 jours (F1857)
-- ven. 4, 18 h 30 : animaux, le propriétaire ne peut pas les interdire (F2693)
-- sam. 5, 10 h : YouTube, encadrement 2026-2028, 5 changements (loi n° 2026-1072, ANIL)
-- sam. 5, 11 h 30 : complément de loyer, 1 an pour le contester (loi n° 2026-1072)
-- dim. 6, 10 h 30 : déclaration d'occupation aux impôts (impots.gouv.fr, CGI art. 1418 et 1770 terdecies)
+Rien en attente. Semaine 49 validée par Enzo le 1er décembre 2026, décalée au 2 décembre (créneaux du 30 novembre et
+du 1er décembre passés), programmée sur YouTube et Facebook. Instagram NON programmé : la clé de l'API n8n
+(BAILIO_N8N_API_KEY) est refusée (« Unauthorized ») ; à refaire avec une nouvelle clé. Vidéos Facebook connues :
+travaux 1505228288121409, animaux 2693785441042041, complément 1553841361134418, occupation 4842569759314359.
+Tâches programmées (vidéos du dimanche, amélioration du mercredi, pipeline Logiciel Immo) mises en pause le
+1er décembre 2026 à la demande d'Enzo.
 
 ## Idées à creuser (à vérifier avant d'écrire)
 

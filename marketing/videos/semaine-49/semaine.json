@@ -1,7 +1,7 @@
 {
  "videos": [
   {
-   "date": "2026-11-30",
+   "date": "2026-12-02",
    "heure": "18:30",
    "nom": "encadrement-2028",
    "type": "vertical",
@@ -9,7 +9,7 @@
    "textes": "textes/encadrement.json"
   },
   {
-   "date": "2026-12-01",
+   "date": "2026-12-03",
    "heure": "18:30",
    "nom": "detecteur-fumee",
    "type": "vertical",
@@ -17,28 +17,12 @@
    "textes": "textes/detecteur.json"
   },
   {
-   "date": "2026-12-02",
+   "date": "2026-12-04",
    "heure": "18:30",
    "nom": "visites-preavis",
    "type": "vertical",
    "fichier": "sortie/visites.mp4",
    "textes": "textes/visites.json"
-  },
-  {
-   "date": "2026-12-03",
-   "heure": "18:30",
-   "nom": "travaux-21-jours",
-   "type": "vertical",
-   "fichier": "sortie/travaux.mp4",
-   "textes": "textes/travaux.json"
-  },
-  {
-   "date": "2026-12-04",
-   "heure": "18:30",
-   "nom": "animaux-location",
-   "type": "vertical",
-   "fichier": "sortie/animaux.mp4",
-   "textes": "textes/animaux.json"
   },
   {
    "date": "2026-12-05",
@@ -51,14 +35,30 @@
   {
    "date": "2026-12-05",
    "heure": "11:30",
+   "nom": "travaux-21-jours",
+   "type": "vertical",
+   "fichier": "sortie/travaux.mp4",
+   "textes": "textes/travaux.json"
+  },
+  {
+   "date": "2026-12-06",
+   "heure": "10:30",
+   "nom": "animaux-location",
+   "type": "vertical",
+   "fichier": "sortie/animaux.mp4",
+   "textes": "textes/animaux.json"
+  },
+  {
+   "date": "2026-12-07",
+   "heure": "18:30",
    "nom": "complement-loyer",
    "type": "vertical",
    "fichier": "sortie/complement.mp4",
    "textes": "textes/complement.json"
   },
   {
-   "date": "2026-12-06",
-   "heure": "10:30",
+   "date": "2026-12-08",
+   "heure": "18:30",
    "nom": "declaration-occupation",
    "type": "vertical",
    "fichier": "sortie/occupation.mp4",
