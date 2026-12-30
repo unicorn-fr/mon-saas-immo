@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom'
-import { BAI, DA2 } from '../constants/bailio-tokens'
+import { BAI } from '../constants/bailio-tokens'
 
 /*
  * Logo (16 novembre 2026, direction « Le b habité ») : le « b » de Bailio est une maison. Sa hampe est taillée en
  * pente de toit, sa panse porte une fenêtre allumée (quatre carreaux, croisillons de la couleur du b). Le même b
  * ouvre le nom entier, « bailio » en Inter 700, et sert seul d'icône (favicon, téléphone : public/favicon.svg).
  * Construit sur les proportions du b d'Inter 700 (unités de 1 000 : hampe de 51 à 195, hauteur 727, panse de 540,
- * chasse 598), pour se fondre dans « ailio ». Fenêtre en soleil (DA2.sun) partout ; le reste suit le fond.
+ * chasse 598), pour se fondre dans « ailio ». Fenêtre en soleil (BAI.accent) partout ; le reste suit le fond.
  */
 export const B_PATHS = {
   viewBox: '0 0 598 727',
@@ -23,16 +23,16 @@ export function BGlyph({ color, style }: { color: string; style?: React.CSSPrope
     <svg viewBox={B_PATHS.viewBox} aria-hidden focusable="false" style={{ width: '0.598em', height: '0.727em', display: 'inline-block', verticalAlign: 'baseline', overflow: 'visible', ...style }}>
       <path d={B_PATHS.stem} fill={color} />
       <path d={B_PATHS.bowl} fill={color} />
-      <rect x={w.x} y={w.y} width={w.w} height={w.h} rx={w.r} fill={DA2.sun} />
+      <rect x={w.x} y={w.y} width={w.w} height={w.h} rx={w.r} fill={BAI.accent} />
       <path d={B_PATHS.mullions} stroke={color} strokeWidth={34} />
     </svg>
   )
 }
 
-/** L'icône seule : le b habité sur une tuile bleu nuit (onBlue : tuile blanche). */
+/** L'icône seule : le b habité sur une tuile sapin (onBlue : tuile blanche). */
 export function LogoMark({ size = 28, onBlue = false }: { size?: number; onDark?: boolean; onBlue?: boolean }) {
   const tile = onBlue ? BAI.surface : BAI.night
-  const ink = onBlue ? DA2.ink : DA2.linen
+  const ink = onBlue ? BAI.night : BAI.onDark
   return (
     <span aria-hidden style={{ width: size, height: size, borderRadius: size * 0.24, background: tile, display: 'inline-grid', placeItems: 'center', flexShrink: 0, fontSize: size * 0.82, lineHeight: 1 }}>
       <BGlyph color={ink} style={{ marginTop: size * 0.02 }} />
@@ -40,9 +40,9 @@ export function LogoMark({ size = 28, onBlue = false }: { size?: number; onDark?
   )
 }
 
-/** Le nom entier : le b habité puis « ailio ». Encre bleu nuit ; en clair sur fond sombre (onDark) et sur le menu bleu (onBlue). */
+/** Le nom entier : le b habité puis « ailio ». Encre sapin ; en clair sur fond sombre (onDark) et sur le menu bleu (onBlue). */
 export function Wordmark({ size = 28, light = false }: { size?: number; light?: boolean }) {
-  const color = light ? DA2.linen : DA2.ink
+  const color = light ? BAI.onDark : BAI.night
   return (
     <span aria-hidden style={{ font: `700 ${Math.round(size * 1.02)}px/1 ${BAI.fontBody}`, letterSpacing: '-0.045em', color, whiteSpace: 'nowrap', display: 'inline-block' }}>
       <BGlyph color={color} style={{ marginRight: '0.012em' }} />

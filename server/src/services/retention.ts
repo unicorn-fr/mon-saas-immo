@@ -111,3 +111,12 @@ export async function purgeDocsAfterLease(now = new Date()): Promise<{ warned: n
   }
   return { warned, purged }
 }
+
+/** Candidatures de l'ancien Bailio : effacées avec leurs pièces après 90 jours. */
+export async function purgeOldCandidates(): Promise<number> {
+  const where = { createdAt: { lt: new Date(Date.now() - 90 * 86_400_000) } }
+  const rows = await prisma.candidate.findMany({ where, select: { data: true } })
+  const ids = rows.flatMap((r) => ((r.data as { documents?: Array<{ fileId?: string | null }> }).documents ?? []).map((d) => d.fileId)).filter((x): x is string => Boolean(x))
+  if (ids.length) await prisma.fileBlob.deleteMany({ where: { id: { in: ids } } })
+  return (await prisma.candidate.deleteMany({ where })).count
+}

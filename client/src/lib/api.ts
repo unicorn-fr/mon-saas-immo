@@ -1,5 +1,4 @@
-import { DRAFT_KEY, SESSION_KEY, storage } from './storage'
-import { getProfile, getSpace } from './shared'
+import { SESSION_KEY, storage } from './storage'
 
 // L'API est toujours appelée sur la même adresse que le site (/api) : relayée par Caddy sur le serveur,
 // ou par Vite en local. Le navigateur ne contacte donc jamais un autre domaine,
@@ -13,57 +12,19 @@ export class ApiError extends Error {
   }
 }
 
-/** Information manquante pour finir une action (renvoyée par le serveur dans `details.missing`). */
-export interface MissingItem {
-  key: string
-  label: string
-  where: string
-  section: string
-  tenantId?: string
-}
-
-/** Action abandonnée par le propriétaire (fenêtre fermée) : rien à afficher. */
-export class Cancelled extends Error {
-  name = 'Cancelled'
-}
-
-/**
- * Quand le serveur répond qu'il manque une information (signature, email du locataire…), la fenêtre « Il manque une
- * information » (components/FixMissing.tsx) la demande sur place, l'enregistre au bon endroit, puis l'action reprend.
- */
-type MissingHandler = (items: MissingItem[], message: string) => Promise<boolean>
-let missingHandler: MissingHandler | null = null
-export const setMissingHandler = (h: MissingHandler | null) => {
-  missingHandler = h
-}
-
 interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   body?: unknown
   form?: FormData
-  draft?: boolean // envoie le jeton du brouillon
   signal?: AbortSignal
   /** Délai maximum en millisecondes (20 s par défaut) : au-delà, un message s'affiche au lieu d'une attente sans fin. */
   timeout?: number
-  /** Ne pas proposer de compléter une information manquante (déjà proposé une fois). */
-  noFix?: boolean
 }
 
 function headers(opts: RequestOptions): Headers {
   const h = new Headers()
   const session = storage.get(SESSION_KEY)
   if (session) h.set('Authorization', `Bearer ${session}`)
-  // Espace partagé ouvert : le serveur limite tout aux logements partagés (et ignore l'en-tête pour le compte lui-même).
-  const space = getSpace()
-  if (space) h.set('X-Bailio-Space', space.id)
-  else {
-    const profile = getProfile()
-    if (profile) h.set('X-Bailio-Profile', profile)
-  }
-  if (opts.draft) {
-    const draft = storage.get(DRAFT_KEY)
-    if (draft) h.set('X-Draft-Token', draft)
-  }
   if (opts.body !== undefined) h.set('Content-Type', 'application/json')
   return h
 }
@@ -97,11 +58,6 @@ async function raw(path: string, opts: RequestOptions = {}): Promise<Response> {
   }
   if (!res.ok) {
     const json = await res.json().catch(() => null)
-    const missing = (json?.details as { missing?: MissingItem[] } | undefined)?.missing
-    if (Array.isArray(missing) && missing.length && missingHandler && !opts.noFix) {
-      if (await missingHandler(missing, json?.message ?? '')) return raw(path, { ...opts, noFix: true })
-      throw new Cancelled()
-    }
     throw new ApiError(json?.message ?? 'Une erreur est survenue.', res.status, json?.details)
   }
   return res
@@ -113,7 +69,7 @@ export async function api<T>(path: string, opts: RequestOptions = {}): Promise<T
   return json.data as T
 }
 
-/** Récupère un PDF protégé (session ou brouillon) sous forme d'URL locale. */
+/** Récupère un fichier protégé sous forme d'URL locale. */
 export async function pdfUrl(path: string, opts: RequestOptions = {}): Promise<string> {
   const res = await raw(path, opts)
   return URL.createObjectURL(await res.blob())

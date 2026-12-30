@@ -1,268 +1,67 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
-import { LAUNCH_OFFER, priceDetail } from './src/config'
-import { GUIDES, guidePath, type Guide } from './src/content/guides'
-import { PUBLIC_MODELES, SIMULATEURS, modelePath, type Modele } from './src/content/modeles'
-import { FEATURES, featurePath } from './src/content/fonctionnalites'
-import { ABOUT_FAQ, SOLUTIONS, solutionPath, type Solution } from './src/content/solutions'
 
 declare const process: { env: Record<string, string | undefined> }
 
 // Adresse publique du site : balises canoniques, partage, robots.txt et plan du site.
 const SITE_URL = (process.env.VITE_SITE_URL || 'https://bailio.fr').replace(/\/$/, '')
 
-const PUBLIC_PAGES: [path: string, freq: string, priority: string][] = [
-  ['/', 'weekly', '1.0'],
-  ['/importer', 'monthly', '0.6'],
-  ['/mentions-legales', 'yearly', '0.2'],
-  ['/conditions', 'yearly', '0.2'],
-  ['/confidentialite', 'yearly', '0.2'],
-  ['/contact', 'yearly', '0.3'],
-  ['/cookies', 'yearly', '0.2'],
-  ['/prix-et-remboursement', 'yearly', '0.3'],
-  ['/accessibilite', 'yearly', '0.2'],
-  ['/securite', 'yearly', '0.3'],
-  ['/actualites', 'weekly', '0.8'],
-  ...GUIDES.map((g): [string, string, string] => [guidePath(g), 'monthly', '0.6']),
-  ['/changer-pour-bailio', 'monthly', '0.7'],
-  ['/tarifs', 'monthly', '0.8'],
-  ['/fonctionnalites', 'monthly', '0.8'],
-  ...FEATURES.map((f): [string, string, string] => [featurePath(f.slug), 'monthly', '0.8']),
-  ['/modeles', 'monthly', '0.7'],
-  ...PUBLIC_MODELES.map((m): [string, string, string] => [modelePath(m), 'monthly', '0.7']),
-  ['/a-propos', 'monthly', '0.5'],
-  ['/avis', 'monthly', '0.5'],
-  ['/espace-locataire', 'monthly', '0.5'],
-  ['/cgv', 'yearly', '0.3'],
-  ...SOLUTIONS.map((x): [string, string, string] => [solutionPath(x), 'monthly', '0.8']),
-  ...SIMULATEURS.map((x): [string, string, string] => [x.path, 'monthly', '0.7']),
+/** Pages publiques : titre et description propres, dans le plan du site et dans llms.txt. */
+const PAGES: Array<[path: string, title: string, description: string]> = [
+  ['/contact', 'Contact', 'Une question sur Bailio, le logiciel des agents immobiliers ? Laissez votre numéro ou votre email.'],
+  ['/securite', 'Sécurité', 'Hébergement en Suisse, sauvegardes, connexion par lien : ce que Bailio met réellement en place.'],
+  ['/mentions-legales', 'Mentions légales', 'Éditeur, hébergeur et contact du site Bailio.'],
+  ['/conditions', 'Conditions d’utilisation', 'Les conditions d’utilisation de Bailio, le logiciel des agents immobiliers.'],
+  ['/confidentialite', 'Confidentialité', 'Les données que Bailio conserve, pourquoi, combien de temps, et vos droits.'],
+  ['/cookies', 'Cookies', 'Bailio n’utilise aucun cookie ni traceur.'],
+  ['/accessibilite', 'Accessibilité', 'Déclaration d’accessibilité de Bailio.'],
 ]
+/** Espaces et liens privés, ou propres à une personne : hors des moteurs de recherche. */
+const PRIVATE = ['/agence', '/annonce/', '/connexion', '/compte', '/api/']
 
-// Description du service pour les assistants et agents d'IA (format llms.txt) : informations publiques seulement.
 const LLMS_TXT = `# Bailio
 
-> Bailio aide les propriétaires bailleurs particuliers en France à louer leur logement (résidence principale, vide ou meublé) : bail conforme au contrat type du décret n° 2015-587, signature électronique, états des lieux, quittances, révision du loyer, courriers, aide à la déclaration des revenus fonciers et rappels des échéances. Il n'y a pas d'espace locataire.
+> Le logiciel des agents immobiliers en France : estimation sur les ventes réelles publiées par l'État, avis de valeur, mandat et registre, annonce avec ses mentions obligatoires, rapprochement des acquéreurs, visites, offres, compromis, délai de rétractation, conditions suspensives, honoraires et répartition.
 
-- Premier bail gratuit, sans carte bancaire. Offre de suivi : ${priceDetail()}, tout compris, sans engagement (${LAUNCH_OFFER.toLowerCase()}).
-- Connexion sans mot de passe, par lien envoyé par email.
-- Données hébergées en Suisse (Infomaniak). Aucun cookie, aucune publicité, aucune donnée envoyée à un service d'IA.
-- Règles contrôlées : loi n° 89-462 du 6 juillet 1989 (dépôt de garantie, durée, plafonds du loyer, logements interdits à la location selon le DPE, validité des diagnostics).
-- Bailio n'est pas un avocat et ne donne pas de conseil juridique personnalisé.
+L'espace s'ouvre sans mot de passe. Bailio ne signe ni n'envoie rien sans l'accord du conseiller. Les modèles de mandat et de compromis doivent être relus par un professionnel du droit. L'ancien service de Bailio pour les propriétaires bailleurs est arrêté.
 
 ## Pages
 
-- [Accueil](${SITE_URL}/): présentation, tarifs et questions fréquentes
-- [Créer un bail](${SITE_URL}/commencer): tunnel public, sans compte
-- [Importer un bail signé](${SITE_URL}/importer)
-- [Conditions d'utilisation](${SITE_URL}/conditions)
-- [Confidentialité](${SITE_URL}/confidentialite)
-- [Cookies](${SITE_URL}/cookies)
-- [Prix et remboursement](${SITE_URL}/prix-et-remboursement)
-- [Accessibilité](${SITE_URL}/accessibilite)
-- [Sécurité des données](${SITE_URL}/securite)
-- [Mentions légales](${SITE_URL}/mentions-legales)
-- [Contact](${SITE_URL}/contact)
-- [Actualités du propriétaire](${SITE_URL}/actualites): le journal du propriétaire, articles datés et vérifiés sur les sources officielles
-${GUIDES.map((g) => `- [${g.title}](${SITE_URL}${guidePath(g)}): ${g.description}`).join('\n')}
-- [Tarifs](${SITE_URL}/tarifs): un seul prix tout compris par logement, calculé selon le nombre de logements et de garages, comparé à une agence
-- [Changer pour Bailio](${SITE_URL}/changer-pour-bailio): reprendre ses locations depuis un autre outil, un bail en photo, rappel le jour même
-- [Fonctionnalités](${SITE_URL}/fonctionnalites): ce que fait Bailio, avec des captures de l'application
-${FEATURES.map((f) => `- [${f.name}](${SITE_URL}${featurePath(f.slug)}): ${f.description}`).join('\n')}
-- [À propos de Bailio](${SITE_URL}/a-propos): pourquoi Bailio existe, comment il est fait, qui l'a créé
-- [Avis des propriétaires](${SITE_URL}/avis): vrais avis seulement, mot pour mot, avec l'accord de leur auteur
-- [Espace locataire](${SITE_URL}/espace-locataire): ce que le locataire fait sans compte depuis le lien de son propriétaire
-- [Conditions générales de vente](${SITE_URL}/cgv)
-${SOLUTIONS.map((x) => `- [${x.title}](${SITE_URL}${solutionPath(x)}): ${x.description}`).join('\n')}
-- [Documents officiels et quittance](${SITE_URL}/modeles): documents de l'État reproduits à l'identique et modèle de quittance
-${PUBLIC_MODELES.map((m) => `- [${m.title}](${SITE_URL}${modelePath(m)}): ${m.description}`).join('\n')}
-${SIMULATEURS.map((x) => `- [${x.name}](${SITE_URL}${x.path}): ${x.description}`).join('\n')}
-
-## Documents officiels publics
-
-- [Notice d'information jointe au bail (arrêté du 29 mai 2015)](${SITE_URL}/api/notice-information.pdf)
-- [Réparations locatives (décret n° 87-712)](${SITE_URL}/api/reparations-locatives.pdf)
-- [Charges récupérables (décret n° 87-713)](${SITE_URL}/api/charges-recuperables.pdf)
-
-## Pour les agents
-
-Les espaces des propriétaires et les liens remis aux locataires (/espace, /signer, /dossier, /locataire, /edl, /candidature) sont privés : ne pas les explorer ni les résumer.
+- [Accueil](${SITE_URL}/)
+${PAGES.map(([p, t, d]) => `- [${t}](${SITE_URL}${p}): ${d}`).join('\n')}
 `
 
-/** Titre, description et contenu propres à chaque page publique (sinon Google ne voit que l'accueil). */
-const PAGE_META: Record<string, { title: string; description: string }> = {
-  '/importer': { title: 'Importer un bail signé', description: 'Vous avez déjà un bail signé ? Reprenez-le dans Bailio en quelques minutes : quittances, révision du loyer et rappels des échéances suivent seuls.' },
-  '/mentions-legales': { title: 'Mentions légales', description: 'Éditeur, hébergeur et contact du site Bailio.' },
-  '/conditions': { title: 'Conditions d’utilisation', description: 'Les conditions générales d’utilisation de Bailio, le bail et le suivi locatif des propriétaires bailleurs particuliers.' },
-  '/confidentialite': { title: 'Confidentialité', description: 'Les données que Bailio collecte, pourquoi, combien de temps, chez quels prestataires, et vos droits.' },
-  '/contact': { title: 'Contact', description: 'Une question sur votre bail ou sur Bailio ? Laissez votre numéro ou votre email : nous vous rappelons.' },
-  '/cookies': { title: 'Cookies', description: 'Bailio n’utilise aucun cookie ni traceur : seulement le stockage indispensable au fonctionnement du site.' },
-  '/prix-et-remboursement': { title: 'Prix et remboursement', description: 'Premier bail gratuit, sans carte bancaire. Le suivi de la location, sans engagement : prix, rétractation et remboursement.' },
-  '/accessibilite': { title: 'Accessibilité', description: 'Déclaration d’accessibilité de Bailio (RGAA 4.1).' },
-  '/securite': { title: 'Sécurité de vos données', description: 'Hébergement en Suisse, sauvegardes, connexion par lien, appareils connectés : ce que Bailio met réellement en place.' },
-  '/tarifs': { title: 'Tarifs : un prix, tout compris', description: 'Bailio coûte un seul prix par logement et par mois, signature électronique, quittances, relances et aide à la déclaration compris. Premier mois offert, sans engagement. Calculez votre prix.' },
-  '/changer-pour-bailio': { title: 'Changer pour Bailio', description: 'Vous gérez déjà vos locations avec un autre logiciel ? Passez à Bailio en 10 minutes par logement : votre bail en photo, le suivi repart seul, un seul prix tout compris.' },
-  '/modeles': { title: 'Documents officiels et modèle de quittance', description: 'Documents officiels gratuits pour louer : notice d’information, réparations locatives, charges récupérables, modèle de quittance de loyer, outils de calcul.' },
-  '/actualites': { title: 'Actualités du propriétaire', description: 'Le journal du propriétaire bailleur : règles de la location, impôts, impayés, logement. Chaque article vérifié sur une source officielle.' },
-  ...Object.fromEntries(SIMULATEURS.map((x) => [x.path, { title: x.title, description: x.description }])),
-  '/fonctionnalites': { title: 'Fonctionnalités de Bailio', description: 'Bail conforme signé en ligne, quittances automatiques, relances d’impayés, état des lieux sur téléphone, candidatures et déclaration d’impôts : tout Bailio en captures.' },
-  ...Object.fromEntries(FEATURES.map((f) => [featurePath(f.slug), { title: f.title.replace(/[[\]]/g, ''), description: f.description }])),
-  '/avis': { title: 'Avis des propriétaires', description: 'Les avis des propriétaires qui utilisent Bailio : de vrais avis, recopiés mot pour mot, avec l’accord de leur auteur.' },
-  '/espace-locataire': { title: 'Espace locataire', description: 'Locataire d’un propriétaire qui utilise Bailio : déposez votre dossier, signez le bail, envoyez votre assurance et signalez une panne, sans créer de compte.' },
-  '/cgv': { title: 'Conditions générales de vente', description: 'Conditions générales de vente de Bailio : prix, paiement, résiliation en ligne, rétractation de 14 jours, médiation.' },
-  '/a-propos': { title: 'À propos de Bailio', description: 'Bailio aide les propriétaires bailleurs particuliers à faire un bail conforme et à suivre leur location. Pourquoi, comment, et qui est derrière.' },
-  ...Object.fromEntries(SOLUTIONS.map((x) => [solutionPath(x), { title: x.title, description: x.description }])),
+const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
+
+/** Une page HTML par page publique (dist/contact.html…), servie par Caddy avant index.html. */
+function pageHtml(base: string, [path, title, description]: (typeof PAGES)[number]) {
+  const set = (html: string, re: RegExp, v: string) => html.replace(re, (_, a: string) => `${a}${esc(v)}"`)
+  let h = base.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)} · Bailio</title>`)
+  h = set(h, /(<meta name="description" content=")[^"]*"/, description)
+  h = set(h, /(<link rel="canonical" href=")[^"]*"/, `${SITE_URL}${path}`)
+  h = set(h, /(<meta property="og:title" content=")[^"]*"/, title)
+  h = set(h, /(<meta property="og:description" content=")[^"]*"/, description)
+  return set(h, /(<meta property="og:url" content=")[^"]*"/, `${SITE_URL}${path}`)
 }
 
-const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-const jsonLd = (o: unknown) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`
-const frDate = (iso: string) => new Date(`${iso}T12:00:00Z`).toISOString().slice(0, 10)
-
-/** Texte de l'article en HTML simple, pour les robots qui n'exécutent pas JavaScript (dans <noscript>). */
-function guideHtml(g: Guide) {
-  const body = g.blocks
-    .map((b) => ('h' in b ? `<h2>${esc(b.h)}</h2>` : 'p' in b ? `<p>${esc(b.p)}</p>` : 'list' in b ? `<ul>${b.list.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : `<p><strong>À retenir :</strong> ${esc(b.note)}</p>`))
-    .join('')
-  const sources = g.sources.map((x) => `<li><a href="${esc(x.url)}">${esc(x.label)}</a> (vérifié le ${esc(x.checked)})</li>`).join('')
-  return `<article><h1>${esc(g.title)}</h1><p>${esc(g.description)}</p>${body}<h2>Sources</h2><ul>${sources}</ul></article><p><a href="/guides">Tous les guides du propriétaire</a> · <a href="/">Bailio</a></p>`
-}
-
-/** Modèle de lettre en HTML simple pour les robots (dans <noscript>) : règles, lettre complète, envoi, sources. */
-function modeleHtml(m: Modele) {
-  const list = (xs: string[]) => `<ul>${xs.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`
-  const letter = [`<p><strong>Objet : ${esc(m.letter.subject)}</strong></p>`, ...m.letter.paragraphs.map((p) => `<p>${esc(p)}</p>`)].join('')
-  const sources = m.sources.map((x) => `<li><a href="${esc(x.url)}">${esc(x.label)}</a> (vérifié le ${esc(x.checked)})</li>`).join('')
-  return `<article><h1>${esc(m.title)}</h1><p>${esc(m.lead)}</p><h2>Avant d’envoyer</h2>${list(m.rules)}<h2>La lettre</h2>${letter}${m.letter.annexes ? `<h2>À joindre</h2>${list(m.letter.annexes)}` : ''}<h2>Comment l’envoyer</h2><p>${esc(m.send)}</p><h2>Sources</h2><ul>${sources}</ul></article><p><a href="/modeles">Tous les modèles</a> · <a href="/">Bailio</a></p>`
-}
-
-/** Page type de bail ou profil en HTML simple pour les robots (dans <noscript>) : essentiel, plan complet, questions, sources. */
-function solutionHtml(x: Solution) {
-  const list = (xs: string[]) => `<ul>${xs.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`
-  const body = x.blocks
-    .map((b) =>
-      'h' in b ? `<h2>${esc(b.h)}</h2>` : 'p' in b ? `<p>${esc(b.p)}</p>` : 'list' in b ? list(b.list) : 'note' in b ? `<p><strong>À retenir :</strong> ${esc(b.note)}</p>` : 'steps' in b ? `<ol>${b.steps.map((s) => `<li><strong>${esc(s.title)}</strong> ${esc(s.text)}</li>`).join('')}</ol>` : `<h2>Le prix</h2><p>${esc(priceDetail())}, tout compris. ${esc(LAUNCH_OFFER)}.</p>`,
-    )
-    .join('')
-  const facts = `<h2>L’essentiel</h2><ul>${x.facts.map(([k, v]) => `<li><strong>${esc(k)}</strong> : ${esc(v)}</li>`).join('')}</ul>`
-  const faq = `<h2>Questions</h2>${x.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}`
-  const sources = x.sources.map((s) => `<li><a href="${esc(s.url)}">${esc(s.label)}</a> (vérifié le ${esc(s.checked)})</li>`).join('')
-  return `<article><h1>${esc(x.title)}</h1><p>${esc(x.lead)}</p>${facts}${body}${faq}<h2>Sources</h2><ul>${sources}</ul></article><p><a href="/commencer">Créer mon bail gratuit</a> · <a href="/">Bailio</a></p>`
-}
-
-const faqLd = (qa: Array<[string, string]>) => jsonLd({ '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: 'fr-FR', mainEntity: qa.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) })
-
-const guideText = (g: Guide) => g.blocks.map((b) => ('h' in b ? b.h : 'p' in b ? b.p : 'list' in b ? b.list.join(' ') : b.note)).join('\n')
-
-/** Une page HTML par page publique : titre, description, adresse canonique, partage et données structurées propres. */
-function pageHtml(base: string, path: string) {
-  const url = `${SITE_URL}${path}`
-  const guide = GUIDES.find((g) => guidePath(g) === path)
-  const modele = PUBLIC_MODELES.find((m) => modelePath(m) === path)
-  const solution = SOLUTIONS.find((x) => solutionPath(x) === path)
-  const meta = guide ? { title: guide.title, description: guide.description } : modele ? { title: modele.title, description: modele.description } : PAGE_META[path]
-  if (!meta) return null
-  const title = `${meta.title} · Bailio`
-  const section = path.startsWith('/guides') ? { name: 'Actualités', url: `${SITE_URL}/actualites` } : modele || SIMULATEURS.some((x) => x.path === path) || path === '/modeles' ? { name: 'Modèles gratuits', url: `${SITE_URL}/modeles` } : null
-  const crumbs = [{ name: 'Bailio', url: `${SITE_URL}/` }, ...(section ? [section] : []), ...(section?.url !== url ? [{ name: meta.title, url }] : [])]
-  const ld = [
-    jsonLd({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: c.url })) }),
-    guide
-      ? jsonLd({
-          '@context': 'https://schema.org',
-          '@type': 'Article',
-          headline: guide.title,
-          description: guide.description,
-          inLanguage: 'fr-FR',
-          datePublished: frDate(guide.date),
-          dateModified: frDate(guide.date),
-          mainEntityOfPage: url,
-          url,
-          image: `${SITE_URL}/apple-touch-icon.png`,
-          author: { '@id': `${SITE_URL}/#organization` },
-          publisher: { '@id': `${SITE_URL}/#organization` },
-          isAccessibleForFree: true,
-          articleBody: guideText(guide),
-          citation: guide.sources.map((x) => x.url),
-        })
-      : solution
-        ? faqLd(solution.faq)
-        : path === '/a-propos'
-          ? faqLd(ABOUT_FAQ)
-          : path === '/actualites'
-        ? jsonLd({ '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: GUIDES.map((g, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE_URL}${guidePath(g)}`, name: g.title })) })
-        : '',
-  ].join('')
-  const noscript = guide
-    ? guideHtml(guide)
-    : solution
-      ? solutionHtml(solution)
-      : modele
-      ? modeleHtml(modele)
-      : path === '/modeles'
-        ? `<h1>Documents officiels et quittance</h1><ul>${SIMULATEURS.map((x) => `<li><a href="${x.path}">${esc(x.name)}</a> : ${esc(x.lead)}</li>`).join('')}${PUBLIC_MODELES.map((m) => `<li><a href="${modelePath(m)}">${esc(m.title)}</a> : ${esc(m.lead)}</li>`).join('')}</ul>`
-        : path === '/actualites'
-      ? `<h1>Actualités du propriétaire</h1><ul>${GUIDES.map((g) => `<li><a href="${guidePath(g)}">${esc(g.title)}</a> : ${esc(g.description)}</li>`).join('')}</ul>`
-      : `<h1>${esc(meta.title)}</h1><p>${esc(meta.description)}</p>`
-  return base
-    .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
-    .replace(/(<meta name="description" content=")[^"]*"/, `$1${esc(meta.description)}"`)
-    .replace(/(<link rel="canonical" href=")[^"]*"/, `$1${url}"`)
-    .replace(/(<meta property="og:type" content=")[^"]*"/, `$1${guide ? 'article' : 'website'}"`)
-    .replace(/(<meta property="og:title" content=")[^"]*"/, `$1${esc(meta.title)}"`)
-    .replace(/(<meta property="og:description" content=")[^"]*"/, `$1${esc(meta.description)}"`)
-    .replace(/(<meta property="og:url" content=")[^"]*"/, `$1${url}"`)
-    .replace('</head>', `${ld}\n  </head>`)
-    .replace(/<noscript>[\s\S]*?<\/noscript>/, `<noscript><main style="max-width:720px;margin:0 auto;padding:24px;font-family:'Figtree',system-ui,sans-serif;color:#16233f">${noscript}</main></noscript>`)
-}
-
-/** Pages publiques préparées à la construction (dist/guides/….html), servies par Caddy avant index.html. */
-function staticPages(): Plugin {
+function site(): Plugin {
   return {
-    name: 'bailio-static-pages',
+    name: 'bailio-site',
     enforce: 'post',
-    generateBundle(_, bundle) {
-      const index = bundle['index.html']
-      if (!index || index.type !== 'asset') return
-      const base = String(index.source)
-      for (const [path] of PUBLIC_PAGES) {
-        if (path === '/') continue
-        const html = pageHtml(base, path)
-        if (html) this.emitFile({ type: 'asset', fileName: `${path.slice(1)}.html`, source: html })
-      }
-    },
-  }
-}
-
-function siteUrl(): Plugin {
-  return {
-    name: 'bailio-site-url',
     transformIndexHtml: (html) => html.replaceAll('%SITE_URL%', SITE_URL),
-    generateBundle() {
-      this.emitFile({
-        type: 'asset',
-        fileName: 'robots.txt',
-        source: ['User-agent: *', 'Allow: /', ...['/espace', '/commencer/', '/connexion', '/inscription', '/reprendre', '/bienvenue', '/signer/', '/signature/', '/dossier/', '/locataire/', '/edl/', '/candidature/', '/suivi-candidature/', '/invitation/'].map((p) => `Disallow: ${p}`), `Sitemap: ${SITE_URL}/sitemap.xml`, ''].join('\n'),
-      })
-      this.emitFile({ type: 'asset', fileName: 'llms.txt', source: LLMS_TXT })
-      this.emitFile({
-        type: 'asset',
-        fileName: 'sitemap.xml',
-        source: [
-          '<?xml version="1.0" encoding="UTF-8"?>',
-          '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-          ...PUBLIC_PAGES.map(([p, f, pr]) => {
-            const g = GUIDES.find((x) => guidePath(x) === p)
-            return `  <url><loc>${SITE_URL}${p}</loc>${g ? `<lastmod>${g.date}</lastmod>` : ''}<changefreq>${f}</changefreq><priority>${pr}</priority></url>`
-          }),
-          '</urlset>',
-          '',
-        ].join('\n'),
-      })
+    generateBundle(_, bundle) {
+      const emit = (fileName: string, source: string) => this.emitFile({ type: 'asset', fileName, source })
+      const index = bundle['index.html']
+      if (index?.type === 'asset') for (const p of PAGES) emit(`${p[0].slice(1)}.html`, pageHtml(String(index.source), p))
+      emit('robots.txt', ['User-agent: *', 'Allow: /', ...PRIVATE.map((p) => `Disallow: ${p}`), '', `Sitemap: ${SITE_URL}/sitemap.xml`, ''].join('\n'))
+      emit('llms.txt', LLMS_TXT)
+      emit('sitemap.xml', ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', ...['/', ...PAGES.map(([p]) => p)].map((p) => `  <url><loc>${SITE_URL}${p}</loc></url>`), '</urlset>', ''].join('\n'))
     },
   }
 }
 
 export default defineConfig({
-  plugins: [react(), siteUrl(), staticPages()],
+  plugins: [react(), site()],
   server: {
     port: 5173,
     // En développement, /api est relayé vers l'API locale.
@@ -270,20 +69,14 @@ export default defineConfig({
   },
   // Mêmes en-têtes de sécurité qu'en ligne (deploy/vps/Caddyfile), pour les vérifier en local.
   preview: { proxy: { '/api': 'http://localhost:5000' }, headers: { 'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests" } },
-  // Pages importées sans chargement différé (voir App.tsx) ; les bibliothèques sont dans des fichiers à part,
-  // téléchargés en parallèle et gardés en cache d'une mise à jour à l'autre (leur nom ne change pas).
   build: {
-    chunkSizeWarningLimit: 600,
     target: ['es2020', 'safari14', 'chrome87', 'firefox78', 'edge88'],
     rollupOptions: {
       output: {
+        // Bibliothèques à part : gardées en cache d'une mise à jour à l'autre.
         manualChunks(id) {
           if (!id.includes('node_modules')) return undefined
-          if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'react'
-          if (id.includes('react-router')) return 'router'
-          // Animations de l'accueil : un fichier à part, chargé seulement par l'accueil après son premier affichage.
-          if (id.includes('node_modules/gsap')) return 'gsap'
-          return 'vendor'
+          return /node_modules\/(react|react-dom|scheduler)\//.test(id) ? 'react' : 'vendor'
         },
       },
     },

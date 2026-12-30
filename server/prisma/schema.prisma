@@ -92,6 +92,7 @@ model User {
   accessHeld    Access[]           @relation("AccessMember")
   emailLogs     EmailLog[]
   aiKeys        AiKey[]
+  agencyMembers AgencyMember[]
 }
 
 /// Accès partagé : le propriétaire invite une personne (associé, comptable, intervenant) sur certains logements.
@@ -613,4 +614,203 @@ model AiKey {
   lastUsedAt DateTime?
 
   @@index([userId])
+}
+
+// ── Bailio Agence : logiciel de transaction des agents immobiliers (/agence) ─────────────────────────────────────────
+// Séparé des données du propriétaire bailleur : rien ici n'est lié à un logement, un bail ou un locataire.
+
+/// Une agence. Ses membres voient les mêmes dossiers.
+model Agency {
+  id           String              @id @default(uuid())
+  name         String
+  // Coordonnées, carte professionnelle, garantie, barème, modèles de messages (domain/agency.ts)
+  data         Json                @default("{}")
+  // Derniers numéros attribués : jamais réutilisés (registre des mandats, références)
+  dealSeq      Int                 @default(0)
+  mandateSeq   Int                 @default(0)
+  createdAt    DateTime            @default(now())
+  members      AgencyMember[]
+  clients      AgencyClient[]
+  deals        AgencyDeal[]
+  prospects    AgencyProspect[]
+  appointments AgencyAppointment[]
+  offers       AgencyOffer[]
+  files        AgencyFile[]
+  events       AgencyEvent[]
+  messages     AgencyMessage[]
+}
+
+/// Un conseiller de l'agence. L'invitation est acceptée par la personne elle-même, connectée avec cette adresse.
+model AgencyMember {
+  id         String    @id @default(uuid())
+  agencyId   String
+  agency     Agency    @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  userId     String?
+  user       User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  email      String
+  name       String
+  phone      String?
+  // DIRECTOR (réglages, équipe) ou AGENT
+  role       String    @default("AGENT")
+  // Taux de rémunération du conseiller sur ses honoraires hors taxes, en centièmes de pour cent (4 000 = 40 %)
+  rate       Int       @default(0)
+  acceptedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@unique([agencyId, email])
+  @@index([userId])
+  @@index([email])
+}
+
+model AgencyClient {
+  id        String   @id @default(uuid())
+  agencyId  String
+  agency    Agency   @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  memberId  String
+  name      String
+  email     String?
+  phone     String?
+  data      Json     @default("{}")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@index([agencyId, updatedAt])
+}
+
+/// Un dossier de vente, de l'estimation à l'acte.
+model AgencyDeal {
+  id        String   @id @default(uuid())
+  agencyId  String
+  agency    Agency   @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  memberId  String
+  ref       String
+  // ESTIMATE, AVAILABLE, OFFER, COMPROMISE, SIGNED, SOLD, CLOSED
+  status    String   @default("ESTIMATE")
+  sellerIds String[] @default([])
+  buyerIds  String[] @default([])
+  data      Json     @default("{}")
+  // Adresse publique de l'annonce (/annonce/:code), seulement si elle est en ligne
+  adCode    String?  @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@unique([agencyId, ref])
+  @@index([agencyId, updatedAt])
+}
+
+model AgencyProspect {
+  id        String   @id @default(uuid())
+  agencyId  String
+  agency    Agency   @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  memberId  String
+  // BUYER ou SELLER
+  kind      String
+  // TODO, CONVERTED, DROPPED
+  status    String   @default("TODO")
+  name      String
+  email     String?
+  phone     String?
+  source    String   @default("Agence")
+  dealId    String?
+  clientId  String?
+  data      Json     @default("{}")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@index([agencyId, status])
+}
+
+/// Visite, rendez-vous ou rappel.
+model AgencyAppointment {
+  id        String    @id @default(uuid())
+  agencyId  String
+  agency    Agency    @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  memberId  String
+  // VISIT, ESTIMATE, SIGNING, MEETING, REMINDER
+  kind      String
+  title     String
+  startsAt  DateTime
+  dealId    String?
+  clientId  String?
+  doneAt    DateTime?
+  data      Json      @default("{}")
+  createdAt DateTime  @default(now())
+
+  @@index([agencyId, startsAt])
+  @@index([dealId])
+}
+
+model AgencyOffer {
+  id          String    @id @default(uuid())
+  agencyId    String
+  agency      Agency    @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  memberId    String
+  dealId      String
+  clientId    String
+  amountCents Int
+  // PENDING, ACCEPTED, REFUSED, WITHDRAWN
+  status      String    @default("PENDING")
+  data        Json      @default("{}")
+  createdAt   DateTime  @default(now())
+  decidedAt   DateTime?
+
+  @@index([dealId])
+  @@index([agencyId, status])
+}
+
+model AgencyFile {
+  id        String   @id @default(uuid())
+  agencyId  String
+  agency    Agency   @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  dealId    String?
+  clientId  String?
+  // PHOTO, TRANSACTION, COPRO, RENTAL, INVOICE, CLIENT
+  category  String
+  name      String
+  mimeType  String
+  sizeBytes Int
+  data      Bytes
+  createdAt DateTime @default(now())
+
+  @@index([dealId])
+  @@index([clientId])
+  @@index([agencyId])
+}
+
+/// Historique : qui a fait quoi, et quand.
+model AgencyEvent {
+  id         String   @id @default(uuid())
+  agencyId   String
+  agency     Agency   @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  dealId     String?
+  clientId   String?
+  prospectId String?
+  actor      String
+  action     String
+  data       Json?
+  createdAt  DateTime @default(now())
+
+  @@index([dealId])
+  @@index([clientId])
+  @@index([prospectId])
+  @@index([agencyId, createdAt])
+}
+
+/// Messages partis de l'agence : objet et destinataire, jamais le contenu.
+model AgencyMessage {
+  id        String   @id @default(uuid())
+  agencyId  String
+  agency    Agency   @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  dealId    String?
+  clientId  String?
+  to        String
+  subject   String
+  kind      String
+  // EMAIL, SMS (ouvert dans le téléphone du conseiller), AUTO
+  method    String   @default("EMAIL")
+  sentAt    DateTime @default(now())
+
+  @@index([dealId])
+  @@index([agencyId, sentAt])
 }
