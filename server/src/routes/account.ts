@@ -6,46 +6,18 @@ import { docsLocked, type CandidateFollow } from '../domain/candidates.js'
 import { requireUser } from '../services/session.js'
 import { publicUser } from './auth.js'
 import { HttpError } from '../lib/http.js'
-import { layout, sendEmail } from '../lib/email.js'
+import { layout, NO_MAIL_DOMAIN, sendEmail } from '../lib/email.js'
 import { allowPerKey, limitPerVisitor } from '../lib/rateLimit.js'
 import { hashToken } from '../lib/tokens.js'
+import { deleteAccount } from '../services/agency.js'
+import { documentBytes } from '../services/documentBytes.js'
+import { fileSlug, sendFile } from './helpers.js'
 import { deviceLabel } from '../domain/device.js'
-import { VIEW_MODES } from '../domain/viewMode.js'
 
-/** Compte : suivi par email, préférences, export et suppression des données (RGPD). */
+/** Compte : export et suppression des données (RGPD). */
 const router = Router()
 // Session exigée sur les adresses de ce routeur seulement : une adresse inconnue reçoit « Page introuvable ».
 router.use(['/account'], requireUser)
-
-router.post('/account/follow-up', async (req, res) => {
-  const user = await prisma.user.update({ where: { id: req.user!.id }, data: { followUpSince: req.user!.followUpSince ?? new Date() } })
-  res.json({ success: true, data: publicUser(user) })
-})
-
-router.patch('/account', async (req, res) => {
-  const body = z
-    .object({
-      firstName: z.string().trim().max(80).optional(),
-      lastName: z.string().trim().max(80).optional(),
-      followUp: z.boolean().optional(),
-      notifyWeekly: z.boolean().optional(),
-      notifyUrgent: z.boolean().optional(),
-      viewMode: z.enum(VIEW_MODES).optional(),
-    })
-    .parse(req.body)
-  const user = await prisma.user.update({
-    where: { id: req.user!.id },
-    data: {
-      firstName: body.firstName,
-      lastName: body.lastName,
-      notifyWeekly: body.notifyWeekly,
-      notifyUrgent: body.notifyUrgent,
-      viewMode: body.viewMode,
-      followUpSince: body.followUp === undefined ? undefined : body.followUp ? (req.user!.followUpSince ?? new Date()) : null,
-    },
-  })
-  res.json({ success: true, data: publicUser(user) })
-})
 
 // ── Actions sensibles : confirmées par un code envoyé par email ──────────────
 
@@ -74,7 +46,9 @@ router.post('/account/confirm-code', limitPerVisitor(10, 5), async (req, res) =>
 })
 
 /** Vérifie le code (5 essais), puis le consomme : il ne sert qu'une fois. */
-async function useCode(userId: string, purpose: z.infer<typeof purposeSchema>, code: unknown) {
+async function useCode({ id: userId, email }: { id: string; email: string }, purpose: z.infer<typeof purposeSchema>, code: unknown) {
+  // Espace sans adresse : aucun code ne peut partir. Ce navigateur est déjà la seule clé de l'espace.
+  if (email.endsWith(`@${NO_MAIL_DOMAIN}`)) return
   const parsed = z.string().trim().regex(/^\d{6}$/, 'Le code compte 6 chiffres.').safeParse(code)
   if (!parsed.success) throw new HttpError(400, 'Saisissez le code à 6 chiffres reçu par email.')
   const row = await prisma.actionCode.findFirst({ where: { userId, purpose }, orderBy: { createdAt: 'desc' } })
@@ -91,7 +65,7 @@ async function useCode(userId: string, purpose: z.infer<typeof purposeSchema>, c
 // Export de toutes les données du compte (RGPD, art. 20). Les fichiers sont listés, pas inclus.
 router.post('/account/export', async (req, res) => {
   const userId = req.user!.id
-  await useCode(userId, 'EXPORT', (req.body as { code?: unknown } | undefined)?.code)
+  await useCode(req.user!, 'EXPORT', (req.body as { code?: unknown } | undefined)?.code)
   const [user, properties, tenants, leases, payments, expenses, inventories, reminders, documents, files, candidates, contacts, interventions, structures] = await Promise.all([
     prisma.user.findUniqueOrThrow({ where: { id: userId } }),
     prisma.property.findMany({ where: { userId } }),
@@ -108,6 +82,9 @@ router.post('/account/export', async (req, res) => {
     prisma.intervention.findMany({ where: { userId } }),
     prisma.structure.findMany({ where: { userId } }),
   ])
+  // Agences dont la personne est membre : leurs fiches (les fichiers sont listés, pas inclus).
+  const agencyIds = (await prisma.agencyMember.findMany({ where: { userId, acceptedAt: { not: null }, revokedAt: null } })).map((m) => m.agencyId)
+  const agencies = await prisma.agency.findMany({ where: { id: { in: agencyIds } }, include: { members: true, clients: true, deals: true, prospects: true, appointments: true, offers: true, events: true, messages: true, files: { select: { id: true, name: true, category: true, mimeType: true, sizeBytes: true, createdAt: true } } } })
   res.setHeader('Content-Disposition', 'attachment; filename="bailio-export.json"')
   // Candidatures : sans les jetons du candidat (dépôt, suivi), et sans les fichiers encore cachés (visite non confirmée).
   const safeCandidates = candidates.map((c) => {
@@ -115,17 +92,29 @@ router.post('/account/export', async (req, res) => {
     const locked = docsLocked(c.data as unknown as CandidateFollow)
     return { ...c, data: { ...d, documents: (d.documents ?? []).map((doc) => (locked ? { ...doc, fileId: null } : doc)) } }
   })
-  res.json({ exportedAt: new Date().toISOString(), user: { ...publicUser(user), profile: user.profile }, properties, tenants, leases, payments, expenses, inventories, reminders, documents, files, candidates: safeCandidates, contacts, interventions, structures })
+  res.json({ exportedAt: new Date().toISOString(), user: { ...publicUser(user), profile: user.profile }, properties, tenants, leases, payments, expenses, inventories, reminders, documents, files, candidates: safeCandidates, contacts, interventions, structures, agencies })
 })
 
 // Suppression définitive du compte et de toutes ses données (RGPD, art. 17).
 router.delete('/account', async (req, res) => {
   const user = req.user!
-  await useCode(user.id, 'DELETE', (req.body as { code?: unknown } | undefined)?.code)
-  await prisma.user.delete({ where: { id: user.id } })
-  const mail = layout({ title: 'Votre compte Bailio est supprimé.', paragraphs: ['Votre compte et toutes ses données (logements, baux, documents) ont été supprimés définitivement.', 'Merci d’avoir utilisé Bailio.'] })
+  await useCode(user, 'DELETE', (req.body as { code?: unknown } | undefined)?.code)
+  await deleteAccount(user.id)
+  const mail = layout({ title: 'Votre compte Bailio est supprimé.', paragraphs: ['Votre compte et toutes ses données ont été supprimés définitivement.', 'Merci d’avoir utilisé Bailio.'] })
   sendEmail({ to: user.email, subject: 'Compte Bailio supprimé', ...mail }).catch(() => undefined)
   res.json({ success: true, data: { deleted: true } })
+})
+
+// ── Documents de l'ancien Bailio (location) ──────────────────────────────────
+
+router.get('/account/documents', async (req, res) => {
+  res.json({ success: true, data: await prisma.document.findMany({ where: { userId: req.user!.id }, orderBy: { createdAt: 'desc' }, select: { id: true, title: true, kind: true, createdAt: true } }) })
+})
+router.get('/account/documents/:id', async (req, res) => {
+  const doc = await prisma.document.findFirst({ where: { id: String(req.params.id), userId: req.user!.id } })
+  if (!doc) throw new HttpError(404, 'Document introuvable.')
+  const { bytes, mime } = await documentBytes(req.user!, doc)
+  sendFile(res, bytes, mime, `${fileSlug(doc.title)}.${mime === 'application/pdf' ? 'pdf' : (mime.split('/')[1] ?? 'bin')}`, false)
 })
 
 // ── Appareils connectés ──────────────────────────────────────────────────────

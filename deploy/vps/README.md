@@ -2,11 +2,11 @@
 
 Un seul serveur, en Suisse, fait tourner :
 - **le site** (https://bailio.fr) : fichiers statiques servis par Caddy, qui relaie `/api` vers l'API ;
-- **l'API** : bail, quittances, rappels, et la lecture des baux importés (Tesseract, sur le serveur), aussi joignable sur https://api.bailio.eu ;
+- **l'API** : dossiers de vente, documents, emails, aussi joignable sur https://api.bailio.eu ;
 - **PostgreSQL** : jamais exposée sur internet ;
 - **Caddy** : le HTTPS (certificats Let's Encrypt automatiques) et les redirections de www.bailio.fr, bailio.eu et www.bailio.eu vers bailio.fr.
 
-Aucun service extérieur ne reçoit les documents des propriétaires. Les emails partent de ce serveur par le Service Mail
+Aucun service extérieur ne reçoit les documents des agences. Les emails partent de ce serveur par le Service Mail
 Infomaniak de bailio.fr (SMTP authentifié, port 587) : un VPS Lite ne peut pas les remettre lui-même (port 25 sortant fermé).
 
 ### Emails par le Service Mail Infomaniak

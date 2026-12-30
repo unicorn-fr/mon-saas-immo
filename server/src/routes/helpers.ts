@@ -10,7 +10,7 @@ import { readProperty } from '../services/contract.js'
 
 export const iso = (d: Date | null | undefined) => (d ? d.toISOString().slice(0, 10) : null)
 
-export function sendPdf(res: Response, pdf: Buffer, filename: string, download: boolean) {
+export function sendPdf(res: Response, pdf: Buffer, filename: string, download = false) {
   res.setHeader('Content-Type', 'application/pdf')
   // Nom de fichier encodé (comme sendFile) : aucun caractère ne peut casser l'en-tête ni en injecter un autre.
   res.setHeader('Content-Disposition', `${download ? 'attachment' : 'inline'}; filename="${encodeURIComponent(filename)}"`)

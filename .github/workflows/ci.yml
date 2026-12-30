@@ -26,15 +26,15 @@ jobs:
           cache-dependency-path: |
             server/package-lock.json
             client/package-lock.json
-      - name: Outils de lecture des baux (OCR)
-        run: sudo apt-get update -q && sudo apt-get install -yq tesseract-ocr tesseract-ocr-fra poppler-utils
+      - name: Outils PDF (anciens documents, tests)
+        run: sudo apt-get update -q && sudo apt-get install -yq poppler-utils
       - run: npm ci --prefix server
       - run: npm ci --prefix client
       - name: Failles connues dans les dépendances
         run: npm audit --prefix server --omit=dev --audit-level=high && npm audit --prefix client --omit=dev --audit-level=high
       - name: Types (serveur et site)
         run: npm run typecheck
-      - name: Tests (règles juridiques, OCR, site)
+      - name: Tests (règles, documents, site)
         run: npm test
       - name: Construction
         run: npm run build
@@ -69,7 +69,9 @@ jobs:
           docker logs api 2>&1 | tail -20
           [ "$ok" = 1 ] || { echo "L'API ne démarre pas"; exit 1; }
           [ "$(docker exec api id -u)" != "0" ] || { echo "L'API tourne en administrateur"; exit 1; }
-          docker exec api sh -c 'tesseract --list-langs 2>&1 | grep -q fra && pdftoppm -v >/dev/null 2>&1 && pdfinfo -v >/dev/null 2>&1'
+          docker exec api sh -c 'pdftoppm -v >/dev/null 2>&1 && pdfinfo -v >/dev/null 2>&1'
+          # Photos du dossier d'exemple : lues depuis le code construit (dist).
+          docker exec api node -e "fetch('http://localhost:5000/api/agence/open',{method:'POST',headers:{'Content-Type':'application/json'},body:'{\"example\":true}'}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
           docker exec api node -e "const fs=require('fs'),os=require('os'),p=fs.mkdtempSync(os.tmpdir()+'/essai-');fs.writeFileSync(p+'/x','1')"
 
   e2e:
@@ -92,9 +94,6 @@ jobs:
       DATABASE_URL: postgresql://bailio:bailio@localhost:5432/bailio
       E2E_API_LOG: /tmp/bailio-api.log
       RATE_LIMIT_SCALE: 20
-      # Pilotage et mesure d'audience (e2e/tests/34-pilotage-avis.test.mjs) : l'API reconnaît cette adresse.
-      ADMIN_EMAILS: pilotage-e2e@example.fr
-      E2E_ADMIN_EMAIL: pilotage-e2e@example.fr
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

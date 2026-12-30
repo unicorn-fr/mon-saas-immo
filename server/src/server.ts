@@ -1,24 +1,19 @@
 import cron from 'node-cron'
 import { createApp } from './app.js'
 import { env } from './env.js'
-import { runDailyReminders } from './jobs/reminderEmails.js'
-import { purgeOldCandidates } from './routes/candidates.js'
 import { purgeOldVisits } from './routes/visits.js'
 import { purgeTrash } from './services/trash.js'
-import { runAutoReceipts } from './services/autoReceipts.js'
-import { runDunning } from './services/dunning.js'
-import { purgeAfterLease, purgeDocsAfterLease, purgeWithoutLease } from './services/retention.js'
+import { runAgencyDaily } from './services/agency.js'
+import { purgeAfterLease, purgeOldCandidates, purgeDocsAfterLease, purgeWithoutLease } from './services/retention.js'
 
 const app = createApp()
 app.listen(env.PORT, () => console.info(`[bailio] API prête sur le port ${env.PORT}`))
 
 // Tous les jours à 8 h (heure de Paris).
 cron.schedule('0 8 * * *', () => {
-  runDailyReminders().catch((err) => console.error('[rappels]', err))
-  // Quittances automatiques : propriétaire prévenu, puis envoi 5 jours après l'échéance sauf annulation.
-  runAutoReceipts().catch((err) => console.error('[quittances automatiques]', err))
-  // Relances automatiques des loyers impayés (relance, second rappel, mise en demeure), si le propriétaire les a activées.
-  runDunning().catch((err) => console.error('[relances]', err))
+  // Agence : comptes rendus au vendeur (J+14, 28, 60, 90), espaces d'essai abandonnés.
+  runAgencyDaily().catch((err) => console.error('[agence]', err))
+  // Ancien Bailio (location) : plus aucun envoi, seulement les effacements promis.
   // Candidatures de plus de trois mois : effacées.
   purgeOldCandidates().catch((err) => console.error('[candidatures]', err))
   // Corbeille : éléments supprimés depuis plus de 30 jours, effacés pour de bon.

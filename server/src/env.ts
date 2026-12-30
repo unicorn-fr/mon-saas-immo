@@ -16,13 +16,7 @@ const schema = z.object({
   SMTP_PORT: z.coerce.number().default(587),
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
-  // Pilotage (/espace/pilotage) : adresses email autorisées, séparées par des virgules. Vide : personne.
-  ADMIN_EMAILS: z.string().default(''),
-  // Destinataire des avis envoyés depuis l'espace (« Votre avis »).
-  // Vide dans .env (ligne recopiée de l'exemple) : l'adresse par défaut, jamais un arrêt du serveur.
-  // Publication sur le compte TikTok de Bailio (pilotage, « Publier sur TikTok ») : clés de l'app TikTok for Developers.
-  TIKTOK_CLIENT_KEY: z.string().default(''),
-  TIKTOK_CLIENT_SECRET: z.string().default(''),
+  // Destinataire du formulaire de contact. Vide dans .env : l'adresse par défaut, jamais un arrêt du serveur.
   FEEDBACK_TO: z.preprocess((v) => (v === '' ? undefined : v), z.string().email().default('contact@bailio.fr')),
 })
 

@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { BAI } from '../constants/bailio-tokens'
 import { api } from '../lib/api'
-import { inputStyle } from './ui'
 
 export interface AddressSuggestion {
   label: string
@@ -9,16 +8,8 @@ export interface AddressSuggestion {
   city: string
   inseeCode: string
   banId: string
-}
-
-interface Props {
-  label: string
-  value: string
-  onChange: (value: string) => void
-  onSelect: (s: AddressSuggestion) => void
-  error?: string
-  placeholder?: string
-  autoFocus?: boolean
+  lat: number | null
+  lon: number | null
 }
 
 /**
@@ -95,7 +86,7 @@ export function useAddressSuggestions(value: string, onSelect: (s: AddressSugges
 
   const list =
     open && items.length > 0 ? (
-      <ul id={`${id}-list`} role="listbox" style={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 20, margin: '6px 0 0', padding: 6, listStyle: 'none', background: BAI.surface, border: `1px solid ${BAI.border}`, borderRadius: 14, boxShadow: '0 12px 40px rgba(26,26,46,0.12)' }}>
+      <ul id={`${id}-list`} role="listbox" style={{ position: 'absolute', top: '100%', left: 0, right: 0, zIndex: 20, margin: '6px 0 0', padding: 6, listStyle: 'none', background: BAI.surface, border: `1px solid ${BAI.border}`, borderRadius: 14, boxShadow: BAI.cardShadow }}>
         {items.map((s, i) => (
           <li
             key={s.banId || s.label}
@@ -123,34 +114,4 @@ export function useAddressSuggestions(value: string, onSelect: (s: AddressSugges
       setOpen(true)
     },
   }
-}
-
-/** Adresse avec suggestions (tunnel et « Ajouter un logement »). */
-export function AddressField({ label, value, onChange, onSelect, error, placeholder, autoFocus }: Props) {
-  const { id, inputProps, list, reopen } = useAddressSuggestions(value, onSelect)
-  return (
-    <div className="stack" style={{ gap: 8, position: 'relative' }}>
-      <label htmlFor={id} style={{ fontSize: 15, fontWeight: 600 }}>
-        {label}
-      </label>
-      <input
-        {...inputProps}
-        aria-invalid={Boolean(error) || undefined}
-        autoFocus={autoFocus}
-        placeholder={placeholder}
-        value={value}
-        onChange={(e) => {
-          onChange(e.target.value)
-          reopen()
-        }}
-        style={inputStyle(Boolean(error))}
-      />
-      {list}
-      {error ? (
-        <span role="alert" style={{ fontSize: 14, color: BAI.error }}>
-          {error}
-        </span>
-      ) : null}
-    </div>
-  )
 }

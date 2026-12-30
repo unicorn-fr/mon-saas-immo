@@ -18,4 +18,4 @@ export const storage = {
 }
 
 export const SESSION_KEY = 'bailio.session'
-export const DRAFT_KEY = 'bailio.draft'
+

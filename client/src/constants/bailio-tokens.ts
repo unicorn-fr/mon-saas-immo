@@ -1,129 +1,63 @@
 /**
- * Design system Bailio, direction « Tombée du jour » (15 novembre 2026, maquette docs/maquette/accueil-tombee-du-jour/) :
- * fond lin, encre bleu nuit, titres en Newsreader, liens bleu du soir, un seul bleu marine sobre (#1e2b55) pour tous les
- * aplats sombres et l'action principale (connexion, inscription, menu de l'espace, bandes, boutons), soleil sur fond sombre.
- * Remplace la direction « Bleu clair » ci-dessous (mêmes noms de clés, nouvelles valeurs).
- *
- * Ancienne direction « Bleu clair » (13 novembre 2026, demandée par Enzo : l'allure des logiciels de
- * gestion locative du marché, sans rien en recopier) : docs/design/direction-artistique.md.
- * Fond bleuté, encre bleu nuit, un bleu franc pour les liens et l'action principale, titres en gras, bande bleu nuit.
- * Les noms des clés restent ceux des directions précédentes (owner = couleur de la marque, cta = action principale,
- * night = aplat sombre) : seules les valeurs ont changé.
- * Toute couleur passe par BAI : aucune valeur hexadécimale en dur dans les composants.
- * Contrastes vérifiés (WCAG 2.1 AA) : tableau dans la direction artistique.
+ * Design system Bailio, direction « Le fil de la vente » (décembre 2026) : le logiciel des agents immobiliers.
+ * Fond gris-vert très clair, feuilles blanches, sapin pour les aplats et la navigation, cuivre pour l'action principale
+ * et le fil qui relie l'estimation à l'acte. Titres en Bricolage Grotesque, texte et chiffres en Inter.
+ * Toute couleur passe par BAI (recopiée en variables CSS `--nom` par main.tsx) : aucune valeur en dur ailleurs.
  */
 export const BAI = {
-  // Plaque du logo, aux couleurs des plaques de rue parisiennes : émail bleu, filet blanc, cadre vert
-  brand: '#22408c',
-  brandFrame: '#1d5a3f',
-  fontBrand: "'Bricolage Grotesque Variable', 'Inter Variable', system-ui, sans-serif",
   // Fonds
-  bg: '#f3eee6', // fond lin de tout le site,
-  surface: '#ffffff', // la feuille,
-  night: '#1e2b55', // bleu marine sobre : panneaux, bandes, pied de page (le même bleu partout),
-  nightLine: '#2f3d6c',
-  nightActive: '#283666',
-  nightSoft: '#36457a',
+  bg: '#f4f6f3',
+  surface: '#ffffff',
+  sky: '#e9eee9',
+  night: '#17392f', // sapin : barre du haut, bandes, pied de page
+  nightLine: '#2f5347',
+  nightActive: '#285044',
+  nightSoft: '#3d6557',
   // Texte
-  ink: '#1d2433', // encre bleu nuit (15,5:1 sur blanc),
-  inkMid: '#3a4152',
-  inkSoft: '#5e6577', // 5,8:1 sur blanc, 5:1 sur le lin,
-  onDark: '#f3eee6',
-  onDarkMuted: '#b8b2a7',
-  onDarkNav: '#e2dcd1',
+  ink: '#16211d',
+  inkMid: '#33413b',
+  inkSoft: '#56645d', // 5,8:1 sur le fond
+  onDark: '#f4f6f3',
+  onDarkMuted: '#b3c6bd',
+  onDarkNav: '#dde8e2',
   // Bordures
-  border: '#e3dccf',
-  borderStrong: '#837c6e', // bord des champs : 3,6:1 sur le lin (WCAG 1.4.11),
-  divider: '#eae4d9',
-  dividerSoft: '#f1ece3',
-  rule: '#e3dccf',
-  skeleton: '#eae4d9',
-  dashed: '#bdb4a5',
-  timeline: '#eae4d9',
-  inkTint: '#eae4d9',
-  photoWarm: '#efe6d6',
-  photoCool: '#e6e8ee',
-  photoSand: '#f1eadf',
-  // Bleu « stylo » : liens, sélection, progression, et le bouton de l'action principale (texte blanc, 6,7:1)
-  owner: '#2f4fb3', // bleu ciel du soir : liens, sélection (6,3:1 sur le lin),
-  ownerHover: '#243f95',
-  ownerLight: '#e7e9f0', // fond d'un élément choisi : gris bleuté discret, accordé au lin,
-  ownerTint: '#eff0f4',
-  ownerBorder: '#b9c4e8',
-  // Menu latéral de l'espace : bleu plein, texte blanc (5,2:1), entrée en cours plus foncée (7,3:1)
-  side: '#1e2b55', // menu latéral : le même bleu marine, texte blanc,
-  sideActive: '#2f3d6c',
-  sideHover: '#283666',
-  sideLine: '#3a4878',
-  // Action principale : le seul bouton plein bleu de l'écran
-  cta: '#1e2b55', // action principale : bouton bleu marine, texte blanc (13:1),
-  ctaHover: '#162146',
+  border: '#dce3dd',
+  borderStrong: '#74837b', // bord des champs : 3,7:1 sur le fond
+  divider: '#e6ebe6',
+  dividerSoft: '#eff3ef',
+  // Liens et sélection : sapin clair
+  owner: '#1f5d4b',
+  ownerHover: '#174638',
+  ownerLight: '#e1ece6',
+  ownerTint: '#eef4f0',
+  ownerBorder: '#a9c6b9',
+  // Action principale : cuivre, texte blanc (5,3:1)
+  cta: '#a5512a',
+  ctaHover: '#87401f',
   ctaInk: '#ffffff',
-  ctaShadow: '0 10px 24px -12px rgba(30, 43, 85, 0.55)',
-  cardShadow: '0 1px 2px rgba(29, 36, 51, 0.05), 0 24px 48px -28px rgba(29, 36, 51, 0.3)',
-  // Accent : bleu clair sur fond sombre (8,8:1 sur l'encre) ; sur fond clair, `accentInk`
-  accent: '#f2b45c', // soleil, sur fond sombre seulement (8,5:1 sur l'encre),
-  accentInk: '#8a5310', // soleil sur fond clair,
-  accentDark: '#6e420c',
-  accentLight: '#f8e7c9',
-  accentSoft: '#f2d9ae',
-  // Vert « payé »
-  green: '#2f6b45',
-  greenLight: '#e4efe6',
-  greenOnDark: '#9fd3ae',
-  greenDarkBg: '#1f3a2a',
-  // Aplats de section : bleu très pâle et papier gris
-  sky: '#ece5d9', // aplat clair d'une section : plâtre chaud (direction « Tombée du jour »),
-  peach: '#f3eee6',
-  // Illustrations seulement
-  coral: '#e2603f',
-  coralInk: '#b03a20',
+  ctaShadow: '0 10px 24px -12px rgba(135, 64, 31, 0.6)',
+  cardShadow: '0 1px 2px rgba(22, 33, 29, 0.05), 0 18px 40px -30px rgba(22, 33, 29, 0.35)',
+  // Cuivre : clair sur fond sombre seulement ; sur fond clair, `accentInk`
+  accent: '#eda679',
+  accentInk: '#8a4220',
+  accentDark: '#6d3318',
+  accentLight: '#f8e8dd',
+  accentSoft: '#eccbb5',
+  // Fait, signé, encaissé
+  green: '#2c6a45',
+  greenLight: '#e0efe4',
   // Erreur : le rouge ne sert qu'aux erreurs
-  error: '#c11f2b',
-  errorLight: '#fdecec',
-  errorTint: '#fbe0e1',
-  overlay: 'rgba(29, 36, 51, 0.55)',
-  // Inter (variable, licence OFL, servie par le site), titres en gras et texte.
-  fontDisplay: "'Newsreader Variable', 'Iowan Old Style', Georgia, serif",
+  error: '#b4232b',
+  errorLight: '#fbebeb',
+  errorTint: '#f8dedf',
+  overlay: 'rgba(16, 30, 25, 0.55)',
+  // Étiquettes énergie (DPE), couleurs du ministère assombries pour rester lisibles avec leur lettre
+  dpeA: '#0a7f49', dpeB: '#3f7d1f', dpeC: '#5f7a12', dpeD: '#8a6a00', dpeE: '#a85a00', dpeF: '#b8461b', dpeG: '#b0222a',
+  fontDisplay: "'Bricolage Grotesque Variable', 'Inter Variable', system-ui, sans-serif",
   fontBody: "'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif",
-  // Formes (rayons « soft » de la skill : cartes 20, champs 12, boutons 10)
-  radius: 18,
-  radiusField: 12,
-  radiusBtn: 10,
-  fold: 28,
-  // Points de rupture
+  radius: 14,
+  radiusField: 9,
+  radiusBtn: 9,
   bpMd: 768,
   bpLg: 1024,
-} as const
-
-/**
- * Nouvelle direction « Tombée du jour » (maquette `docs/maquette/accueil-tombee-du-jour/`) : fond lin, encre bleu
- * nuit, titres en Newsreader, plaque « bailio » bleue. Appliquée page par page, d'abord à l'inscription.
- */
-export const DA2 = {
-  linen: '#F3EEE6',
-  plaster: '#E9E1D5',
-  paper: '#FBF9F5',
-  ink: '#1D2433',
-  mid: '#4A5163',
-  soft: '#5E6577',
-  line: 'rgba(29, 36, 51, 0.14)',
-  lineStrong: 'rgba(29, 36, 51, 0.6)',
-  blue: '#22408C',
-  blueFrame: '#1D5A3F',
-  night: '#1E2B55',
-  sky: '#2F4FB3',
-  skyTint: '#E6EAF7',
-  sun: '#F2B45C',
-  sunInk: '#8A5310',
-  sunTint: '#F8E7C9',
-  white: '#FFFFFF',
-  onNight: 'rgba(255, 255, 255, 0.78)',
-  onNightSoft: 'rgba(255, 255, 255, 0.6)',
-  nightLine: 'rgba(255, 255, 255, 0.18)',
-  error: '#B3261E',
-  shadow: '0 18px 40px -22px rgba(29, 36, 51, 0.45)',
-  serif: "'Newsreader Variable', 'Iowan Old Style', Georgia, serif",
-  sans: "'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif",
-  brand: "'Bricolage Grotesque Variable', 'Inter Variable', system-ui, sans-serif",
 } as const

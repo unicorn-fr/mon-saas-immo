@@ -8,55 +8,14 @@
 const DAY = 86_400_000
 
 /** Pages comptées : l'accueil, le parcours sans compte (étape par étape), la connexion et les pages publiques. */
-export const COUNTED_PATHS = [
-  '/',
-  '/commencer',
-  '/commencer/logement',
-  '/commencer/personnes',
-  '/commencer/loyer',
-  '/commencer/relecture',
-  '/commencer/recevoir',
-  '/inscription',
-  '/connexion',
-  '/reprendre',
-  '/importer',
-  '/contact',
-  '/securite',
-  '/prix-et-remboursement',
-  '/mentions-legales',
-  '/conditions',
-  '/confidentialite',
-  '/cookies',
-  '/accessibilite',
-  '/actualites',
-  '/guides',
-  '/modeles',
-  '/changer-pour-bailio',
-  '/tarifs',
-  '/fonctionnalites',
-  '/a-propos',
-  '/avis',
-  '/espace-locataire',
-  '/cgv',
-  '/simulateurs/revision-loyer',
-  '/simulateurs/date-conge-bailleur',
-  '/simulateurs/dpe-location',
-  '/simulateurs/preavis-locataire',
-  '/simulateurs/depot-de-garantie',
-  '/simulateurs/micro-foncier-ou-reel',
-  '/simulateurs/rentabilite-locative',
-  '/simulateurs/piece-autorisee',
-] as const
+export const COUNTED_PATHS = ['/', '/connexion', '/contact', '/securite', '/mentions-legales', '/conditions', '/confidentialite', '/cookies', '/accessibilite'] as const
 
 const COUNTED = new Set<string>(COUNTED_PATHS)
-
-/** Guides, modèles, fonctionnalités, types de bail et profils publics (/guides/:slug, /modeles/:slug, /fonctionnalites/:slug, /bail/:slug, /gestion-locative/:slug, client/src/content/) : comptés chacun, sans en tenir la liste ici. */
-const GUIDE = /^\/(guides|modeles|fonctionnalites|bail|gestion-locative)\/[a-z0-9]+(-[a-z0-9]+)*$/
 
 /** Chemin compté, sans paramètres ni barre finale ; null pour toute autre page (espace, liens privés…). */
 export function countedPath(raw: string): string | null {
   const path = raw.split(/[?#]/)[0].replace(/\/+$/, '') || '/'
-  return COUNTED.has(path) || (path.length <= 90 && GUIDE.test(path)) ? path : null
+  return COUNTED.has(path) ? path : null
 }
 
 /** Robots et aperçus de liens : jamais comptés. */

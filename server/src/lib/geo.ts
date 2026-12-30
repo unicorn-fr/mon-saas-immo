@@ -5,6 +5,8 @@ export interface AddressSuggestion {
   city: string
   inseeCode: string
   banId: string
+  lat: number | null
+  lon: number | null
 }
 
 export async function searchAddress(q: string): Promise<AddressSuggestion[]> {
@@ -15,12 +17,14 @@ export async function searchAddress(q: string): Promise<AddressSuggestion[]> {
   url.searchParams.set('index', 'address')
   const res = await fetch(url, { signal: AbortSignal.timeout(4000) })
   if (!res.ok) throw new Error(`Géoplateforme ${res.status}`)
-  const json = (await res.json()) as { features?: Array<{ properties: Record<string, unknown> }> }
-  return (json.features ?? []).map(({ properties: p }) => ({
+  const json = (await res.json()) as { features?: Array<{ properties: Record<string, unknown>; geometry?: { coordinates?: [number, number] } }> }
+  return (json.features ?? []).map(({ properties: p, geometry: g }) => ({
     label: String(p.label ?? ''),
     postalCode: String(p.postcode ?? ''),
     city: String(p.city ?? ''),
     inseeCode: String(p.citycode ?? ''),
     banId: String(p.id ?? ''),
+    lat: g?.coordinates?.[1] ?? null,
+    lon: g?.coordinates?.[0] ?? null,
   }))
 }
